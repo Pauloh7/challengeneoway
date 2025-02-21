@@ -1,0 +1,25 @@
+[project]
+name = "challengeneoway"
+version = "1.0.0"
+description = "Projeto de teste tecnico da Neoway"
+authors = [
+    {name = "paulo",email = "pauloh.gomes1@gmail.com"}
+]
+
+requires-python = ">=3.10,<4.0"
+dependencies = [
+    "sqlalchemy (>=2.0.38,<3.0.0)",
+    "fastapi (>=0.115.8,<0.116.0)",
+    "uvicorn (>=0.34.0,<0.35.0)",
+    "psycopg2-binary (>=2.9.10,<3.0.0)",
+    "pycpfcnpj (>=1.8,<2.0)"
+]
+
+[tool.poetry]
+packages = [{ include = "api", from = "." }]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
