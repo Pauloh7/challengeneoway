@@ -71,8 +71,6 @@ def search_cpf_cnpj(db: Session,documento:str = None):
     }
 
 
-    #cliente.documento
-
 def update_cliente(db: Session, nome: str = None, documento: str = None, blocklist: bool = None):
     cliente = db.query(Cliente).filter(Cliente.documento == documento).first()
 
@@ -86,6 +84,7 @@ def update_cliente(db: Session, nome: str = None, documento: str = None, blockli
     return {
         "msg":"Cliente atualizado com sucesso!"
     }
+
 def delete_cliente(db: Session, cliente_documento: str):
     cliente = db.query(Cliente).filter(Cliente.documento == cliente_documento).first()
     if cliente:

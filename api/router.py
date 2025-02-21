@@ -8,41 +8,10 @@ from datetime import timedelta
 from typing import List,Optional
 from api.schema import ClienteInputOutput,ClienteFilter
 from dal import crud
-
-app = FastAPI()
-
-# Variáveis globais
-start_time = time.time()  #Guarda o momento de inicialização do servidor
-request_count = 0         #Contador de requisições
-
-@app.middleware("http")
-async def count_requests(request: Request, call_next):
-    """Middleware para contar requisições"""
-    global request_count
-    request_count += 1 
-    response = await call_next(request)
-    return response
+from api.app import app
 
 
-@app.get("/status")
-async def status(
-    db_session: Session = Depends(get_session_db),
-):
-    try:
-        # Check DB connection
-        db_session.execute(text("SELECT 1"))
-
-        uptime = time.time() - start_time  # Tempo em segundos desde o início
-        return {
-            "uptime": str(timedelta(seconds=uptime))[:7],
-            "status": "healthy",
-            "database": "connected",
-            "request_count": request_count
-
-        }
-    except Exception as e:
-        raise HTTPException(status_code=503, detail=f"Service unhealthy: {str(e)}")
-
+       #Contador de requisições
 
 @app.post("/create_cliente")
 async def create_cliente(
@@ -58,13 +27,11 @@ async def create_cliente(
 @app.post("/list_cliente",response_model=List[ClienteInputOutput])
 async def list_clientes(
     db_session: Session = Depends(get_session_db),
-    filter: ClienteFilter = None
+    filter: ClienteFilter = Body(None)
 ) -> dict:
     try:
-        if filter.nome is not None:
-            return crud.list_clientes(db_session,filter.nome)
-        else:
-           return crud.list_clientes(db_session)
+        filter_nome = filter.nome if filter else None
+        return crud.list_clientes(db_session,filter_nome)
     except Exception as e:
         raise HTTPException(status_code=503, detail=f"Cliente search failed: {str(e)}")
     
