@@ -1,17 +1,18 @@
-from fastapi import FastAPI, Request,HTTPException,Depends,Body
+from fastapi import FastAPI, Request, HTTPException, Depends, Body
 from api import schema
 import time
 from sqlalchemy.orm import Session
 from sqlalchemy.sql import text
 from create_connection import get_session_db
 from datetime import timedelta
-from typing import List,Optional
-from api.schema import ClienteInputOutput,ClienteFilter
+from typing import List, Optional
+from api.schema import ClienteInputOutput, ClienteFilter
 from dal import crud
 from api.app import app
 
 
-       #Contador de requisições
+# Contador de requisições
+
 
 @app.post("/create_cliente")
 async def create_cliente(
@@ -19,22 +20,29 @@ async def create_cliente(
     db_session: Session = Depends(get_session_db),
 ) -> dict:
     try:
-       return crud.create_cliente(db_session,cliente.nome,cliente.documento,cliente.blocklist,cliente.pessoa_juridica)
+        return crud.create_cliente(
+            db_session,
+            cliente.nome,
+            cliente.documento,
+            cliente.blocklist,
+            cliente.pessoa_juridica,
+        )
     except Exception as e:
-        raise HTTPException(status_code=503, detail=f"Cliente creation failed: {str(e)}")
-    
+        raise HTTPException(
+            status_code=503, detail=f"Cliente creation failed: {str(e)}"
+        )
 
-@app.post("/list_cliente",response_model=List[ClienteInputOutput])
+
+@app.post("/list_cliente", response_model=List[ClienteInputOutput])
 async def list_clientes(
-    db_session: Session = Depends(get_session_db),
-    filter: ClienteFilter = Body(None)
+    db_session: Session = Depends(get_session_db), filter: ClienteFilter = Body(None)
 ) -> dict:
     try:
         filter_nome = filter.nome if filter else None
-        return crud.list_clientes(db_session,filter_nome)
+        return crud.list_clientes(db_session, filter_nome)
     except Exception as e:
         raise HTTPException(status_code=503, detail=f"Cliente search failed: {str(e)}")
-    
+
 
 @app.post("/delete_cliente")
 async def delete_cliente(
@@ -42,29 +50,37 @@ async def delete_cliente(
     db_session: Session = Depends(get_session_db),
 ) -> dict:
     try:
-       return crud.delete_cliente(db_session,cliente.documento)
+        return crud.delete_cliente(db_session, cliente.documento)
     except Exception as e:
-        raise HTTPException(status_code=503, detail=f"Cliente deletion failed: {str(e)}")
-    
+        raise HTTPException(
+            status_code=503, detail=f"Cliente deletion failed: {str(e)}"
+        )
+
+
 @app.post("/update_cliente")
 async def update_cliente(
     cliente: schema.ClienteUpdate,
     db_session: Session = Depends(get_session_db),
 ) -> dict:
     try:
-       return crud.update_cliente(db_session,cliente.nome,cliente.documento,cliente.blocklist,)
+        return crud.update_cliente(
+            db_session,
+            cliente.nome,
+            cliente.documento,
+            cliente.blocklist,
+        )
     except Exception as e:
         raise HTTPException(status_code=503, detail=f"Cliente uodate failed: {str(e)}")
-    
+
+
 @app.post("/search_cpf_cnpj")
 async def search_cpf_cnpj(
     cliente: schema.ClienteSearchDelete,
     db_session: Session = Depends(get_session_db),
 ) -> dict:
     try:
-       return crud.search_cpf_cnpj(db_session,cliente.documento)
+        return crud.search_cpf_cnpj(db_session, cliente.documento)
     except Exception as e:
-        raise HTTPException(status_code=503, detail=f"Cliente deletion failed: {str(e)}")
-    
-
-    
+        raise HTTPException(
+            status_code=503, detail=f"Cliente deletion failed: {str(e)}"
+        )

@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Request,HTTPException,Depends,Body
+from fastapi import FastAPI, Request, HTTPException, Depends, Body
 from api import schema
 import time
 from sqlalchemy.orm import Session
@@ -11,14 +11,15 @@ app = FastAPI()
 
 
 # Variáveis globais
-start_time = time.time()  #Guarda o momento de inicialização do servidor
-request_count = 0  
+start_time = time.time()  # Guarda o momento de inicialização do servidor
+request_count = 0
+
 
 @app.middleware("http")
 async def count_requests(request: Request, call_next):
     """Middleware para contar requisições"""
     global request_count
-    request_count += 1 
+    request_count += 1
     response = await call_next(request)
     return response
 
@@ -36,11 +37,11 @@ async def status(
             "uptime": str(timedelta(seconds=uptime))[:7],
             "status": "healthy",
             "database": "connected",
-            "request_count": request_count
-
+            "request_count": request_count,
         }
     except Exception as e:
         raise HTTPException(status_code=503, detail=f"Service unhealthy: {str(e)}")
-    
+
+
 if __name__ == "__main__":
     uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
