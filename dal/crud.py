@@ -57,15 +57,10 @@ def create_cliente(
 
 
 def list_clientes(db: Session, nome=None):
-    if nome is not None:
-        return (
-            db.query(Cliente)
-            .filter(Cliente.nome == nome)
-            .order_by(Cliente.nome.asc())
-            .all()
-        )
-    else:
-        return db.query(Cliente).order_by(Cliente.nome.asc()).all()
+    query = db.query(Cliente).order_by(Cliente.nome.asc())
+    if nome:
+        query = query.filter(Cliente.nome == nome)
+    return query.all()
 
 
 def search_cpf_cnpj(db: Session, documento: str = None):
