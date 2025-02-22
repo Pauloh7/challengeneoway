@@ -14,7 +14,7 @@ from api.app import app
 # Contador de requisições
 
 
-@app.post("/create_cliente")
+@app.post("/cliente")
 async def create_cliente(
     cliente: schema.ClienteInputOutput,
     db_session: Session = Depends(get_session_db),
@@ -25,7 +25,6 @@ async def create_cliente(
             cliente.nome,
             cliente.documento,
             cliente.blocklist,
-            cliente.pessoa_juridica,
         )
     except Exception as e:
         raise HTTPException(
@@ -33,9 +32,10 @@ async def create_cliente(
         )
 
 
-@app.post("/list_cliente", response_model=List[ClienteInputOutput])
+@app.get("/cliente", response_model=List[ClienteInputOutput])
 async def list_clientes(
-    db_session: Session = Depends(get_session_db), filter: ClienteFilter = Body(None)
+    db_session: Session = Depends(get_session_db), 
+    filter: ClienteFilter = Body(None)
 ) -> dict:
     try:
         filter_nome = filter.nome if filter else None
@@ -44,43 +44,44 @@ async def list_clientes(
         raise HTTPException(status_code=503, detail=f"Cliente search failed: {str(e)}")
 
 
-@app.post("/delete_cliente")
+@app.delete("/cliente/{documento}")
 async def delete_cliente(
-    cliente: schema.ClienteSearchDelete,
+    documento: str,
     db_session: Session = Depends(get_session_db),
 ) -> dict:
     try:
-        return crud.delete_cliente(db_session, cliente.documento)
+        return crud.delete_cliente(db_session, documento)
     except Exception as e:
         raise HTTPException(
             status_code=503, detail=f"Cliente deletion failed: {str(e)}"
         )
 
 
-@app.post("/update_cliente")
+@app.patch("/cliente/{documento}")
 async def update_cliente(
     cliente: schema.ClienteUpdate,
+    documento:str,
     db_session: Session = Depends(get_session_db),
 ) -> dict:
     try:
         return crud.update_cliente(
             db_session,
             cliente.nome,
-            cliente.documento,
+            documento,
             cliente.blocklist,
         )
     except Exception as e:
-        raise HTTPException(status_code=503, detail=f"Cliente uodate failed: {str(e)}")
+        raise HTTPException(status_code=503, detail=f"Cliente update failed: {str(e)}")
 
 
-@app.post("/search_cpf_cnpj")
+@app.get("/cliente/{documento}")
 async def search_cpf_cnpj(
-    cliente: schema.ClienteSearchDelete,
+    documento: str,
     db_session: Session = Depends(get_session_db),
 ) -> dict:
     try:
-        return crud.search_cpf_cnpj(db_session, cliente.documento)
+        return crud.search_cpf_cnpj(db_session, documento)
     except Exception as e:
         raise HTTPException(
-            status_code=503, detail=f"Cliente deletion failed: {str(e)}"
+            status_code=503, detail=f"Cliente search failed: {str(e)}"
         )

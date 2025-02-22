@@ -8,10 +8,13 @@ import re
 
 
 def create_cliente(
-    db: Session, nome: str, documento: str, blocklist: bool, pessoa_juridica: bool
+    db: Session, nome: str, documento: str, blocklist: bool,
 ):
+    
     valid_cnpj = False
     valid_cpf = False
+    pessoa_juridica = False
+
     if len(documento) >= 14:
         valid_cpf = cpfcnpj.validate(documento)
     else:
@@ -21,21 +24,13 @@ def create_cliente(
 
     if len(documento) == 18:
         valid_cnpj = cpfcnpj.validate(documento)
+        pessoa_juridica = True
 
     elif len(documento) < 18 and not valid_cpf:
         return {
             "msg": "Documento invalido: Por favor tente inserir o documento com os caracteres de formatação ou tente outro documento valido."
         }
-
-    if not valid_cpf and valid_cnpj and pessoa_juridica == False:
-        return {
-            "msg": "Cadastro Invalido:Não é possivel cadastrar um CNPJ para pessoa física."
-        }
-    if valid_cpf and not valid_cnpj and pessoa_juridica == True:
-        return {
-            "msg": "Cadastro Invalido:Não é possivel cadastrar um CPF para pessoa jurídica."
-        }
-
+    
     if valid_cpf or valid_cnpj:
         new_cliente = Cliente(
             nome=nome,

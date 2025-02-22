@@ -7,8 +7,7 @@ class ClienteInputOutput(BaseModel):
 
     nome: str
     documento: str
-    blocklist: bool
-    pessoa_juridica: bool
+    blocklist: Optional[bool] = False
 
 
 class ClienteFilter(BaseModel):
@@ -17,11 +16,7 @@ class ClienteFilter(BaseModel):
     nome: Optional[str] = None
 
 
-class ClienteSearchDelete(BaseModel):
-    documento: str
-
 
 class ClienteUpdate(BaseModel):
     nome: str
-    documento: str
     blocklist: bool
