@@ -1,5 +1,5 @@
 # Usar Python como base
-FROM python:3.11
+FROM python:3.11-slim
 
 # Atualizar pacotes e instalar dependências básicas
 RUN apt-get update && apt-get install -y curl
@@ -17,8 +17,14 @@ COPY . /app/
 # Garantir que o Poetry reconhece o pacote
 RUN poetry install --no-interaction --no-root
 
+# Adicionar o script de entrada
+COPY docker-entrypoint.sh /usr/local/bin/
+
+# Tornar o script executável
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
+# Definir o script como o ponto de entrada do contêiner
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
+
 # Expor a porta do FastAPI
 EXPOSE 8000
-
-# Definir o comando para rodar o aplicativo
-CMD ["/bin/sh", "-c", "poetry run uvicorn api.router:app --host 0.0.0.0 --port 8000"]

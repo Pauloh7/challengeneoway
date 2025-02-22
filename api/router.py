@@ -1,20 +1,19 @@
-from fastapi import FastAPI, Request, HTTPException, Depends, Body
-from api import schema
 import time
+from fastapi import FastAPI, Request, HTTPException, Depends, Query
+from api import schema
 from sqlalchemy.orm import Session
 from sqlalchemy.sql import text
+from sqlalchemy.exc import SQLAlchemyError
 from create_connection import get_session_db
 from datetime import timedelta
 from typing import List, Optional
-from api.schema import ClienteInputOutput, ClienteFilter
+from api.schema import ClienteInputOutput
 from dal import crud
-from api.app import app
+from fastapi import APIRouter
 
+router = APIRouter()
 
-# Contador de requisições
-
-
-@app.post("/cliente")
+@router.post("/cliente")
 async def create_cliente(
     cliente: schema.ClienteInputOutput,
     db_session: Session = Depends(get_session_db),
@@ -32,19 +31,20 @@ async def create_cliente(
         )
 
 
-@app.get("/cliente", response_model=List[ClienteInputOutput])
+@router.get("/cliente", response_model=List[ClienteInputOutput])
 async def list_clientes(
     db_session: Session = Depends(get_session_db), 
-    filter: ClienteFilter = Body(None)
+    nome: str = Query(None)
 ) -> dict:
     try:
-        filter_nome = filter.nome if filter else None
-        return crud.list_clientes(db_session, filter_nome)
+        return crud.list_clientes(db_session, nome)
+    except SQLAlchemyError as e:
+        raise HTTPException(status_code=503, detail=f"Database error: {str(e)}")
     except Exception as e:
         raise HTTPException(status_code=503, detail=f"Cliente search failed: {str(e)}")
 
 
-@app.delete("/cliente/{documento}")
+@router.delete("/cliente/{documento}")
 async def delete_cliente(
     documento: str,
     db_session: Session = Depends(get_session_db),
@@ -57,7 +57,7 @@ async def delete_cliente(
         )
 
 
-@app.patch("/cliente/{documento}")
+@router.patch("/cliente/{documento}")
 async def update_cliente(
     cliente: schema.ClienteUpdate,
     documento:str,
@@ -74,7 +74,7 @@ async def update_cliente(
         raise HTTPException(status_code=503, detail=f"Cliente update failed: {str(e)}")
 
 
-@app.get("/cliente/{documento}")
+@router.get("/cliente/{documento}")
 async def search_cpf_cnpj(
     documento: str,
     db_session: Session = Depends(get_session_db),

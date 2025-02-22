@@ -11,6 +11,8 @@ services:
       - postgres_data:/var/lib/postgresql/data
     env_file: 
       - .env
+    environment:
+      - PYTHONPATH=/challengeneoway
   app:
     build: .
     container_name: api_neoway
@@ -22,7 +24,20 @@ services:
       - .env
     ports:
       - "8000:8000"
+  db_test:
+    image: postgres:latest
+    container_name: banco_neoway_test
+    restart: always
+    ports:
+      - "5433:5432"  # Porta diferente para o banco de testes
+    environment:
+      POSTGRES_USER: test_user
+      POSTGRES_PASSWORD: test_password
+      POSTGRES_DB: test_neoway
+
 volumes:
   postgres_data:
+
+  
 
   

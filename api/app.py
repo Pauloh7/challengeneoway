@@ -5,11 +5,12 @@ from sqlalchemy.orm import Session
 from sqlalchemy.sql import text
 from create_connection import get_session_db
 import uvicorn
+from api.router import router
 from datetime import timedelta
 
 app = FastAPI()
 
-
+app.include_router(router)
 # Variáveis globais
 start_time = time.time()  # Guarda o momento de inicialização do servidor
 request_count = 0

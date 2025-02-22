@@ -10,13 +10,6 @@ class ClienteInputOutput(BaseModel):
     blocklist: Optional[bool] = False
 
 
-class ClienteFilter(BaseModel):
-    """Filtro opcional para busca de clientes"""
-
-    nome: Optional[str] = None
-
-
-
 class ClienteUpdate(BaseModel):
     nome: str
     blocklist: bool
