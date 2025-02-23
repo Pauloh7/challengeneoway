@@ -8,9 +8,12 @@ import re
 
 
 def create_cliente(
-    db: Session, nome: str, documento: str, blocklist: bool,
+    db: Session,
+    nome: str,
+    documento: str,
+    blocklist: bool,
 ):
-    
+
     valid_cnpj = False
     valid_cpf = False
     pessoa_juridica = False
@@ -30,7 +33,7 @@ def create_cliente(
         return {
             "msg": "Documento invalido: Por favor tente inserir o documento com os caracteres de formatação ou tente outro documento valido."
         }
-    
+
     if valid_cpf or valid_cnpj:
         new_cliente = Cliente(
             nome=nome,
@@ -54,7 +57,7 @@ def create_cliente(
 def list_clientes(db: Session, nome=None):
     query = db.query(Cliente).order_by(Cliente.nome.asc())
     if nome:
-        query = query.filter(Cliente.nome == nome)
+        query = query.filter(Cliente.nome.like(f"%{nome}%"))
     return query.all()
 
 

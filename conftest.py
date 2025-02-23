@@ -3,37 +3,51 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from models.cliente import Base
 from create_connection import get_session_db
-import os
 from fastapi.testclient import TestClient
 from api.app import app
 
-# Usar o banco de testes
-TEST_DATABASE_URL = "postgresql+psycopg2://test_user:test_password@db_test:5432/test_neoway"
+# Configuração do banco de dados de testes
+TEST_DATABASE_URL = (
+    "postgresql+psycopg2://test_user:test_password@db_test:5432/test_neoway"
+)
 
-# Criar engine do banco de testes
+# Cria a engine e a factory de sessões
 engine = create_engine(TEST_DATABASE_URL)
-TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+TestingSessionLocal = sessionmaker(bind=engine)
 
-# Criar as tabelas no banco de testes
+# Cria as tabelas antes dos testes iniciarem
 Base.metadata.create_all(bind=engine)
 
-# Criar sessão de testes
-@pytest.fixture
+
+# 🧪 Fixture para gerenciar a sessão e transações
+@pytest.fixture(scope="function")
 def db_session():
-    session = TestingSessionLocal()
-    yield session
-    session.rollback()  # Garante que os testes não poluam o banco
-    session.close()
+    """Cria uma sessão e inicia uma transação para rollback após o teste."""
+    connection = engine.connect()
+    transaction = connection.begin()  # Inicia uma transação na conexão
 
-# Configurar o FastAPI para usar o banco de testes
+    # Usa a conexão ativa para criar uma sessão
+    session = TestingSessionLocal(bind=connection)
+
+    try:
+        yield session  # Passa a sessão para o teste
+    finally:
+        session.close()  # Fecha a sessão
+        transaction.rollback()  # Desfaz as alterações feitas no teste
+        connection.close()  # Fecha a conexão
+
+
+# ⚡ Fixture para o cliente FastAPI
 @pytest.fixture
-def client():
-    def override_get_db():
-        session = TestingSessionLocal()
-        try:
-            yield session
-        finally:
-            session.close()
+def client(db_session):
+    """Configura o TestClient com o banco de dados de teste."""
 
+    def override_get_db():
+        try:
+            yield db_session
+        finally:
+            pass
+
+    # Sobrescreve a dependência do banco no app
     app.dependency_overrides[get_session_db] = override_get_db
     return TestClient(app)

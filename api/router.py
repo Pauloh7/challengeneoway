@@ -13,6 +13,7 @@ from fastapi import APIRouter
 
 router = APIRouter()
 
+
 @router.post("/cliente")
 async def create_cliente(
     cliente: schema.ClienteInputOutput,
@@ -33,8 +34,7 @@ async def create_cliente(
 
 @router.get("/cliente", response_model=List[ClienteInputOutput])
 async def list_clientes(
-    db_session: Session = Depends(get_session_db), 
-    nome: str = Query(None)
+    db_session: Session = Depends(get_session_db), nome: str = Query(None)
 ) -> dict:
     try:
         return crud.list_clientes(db_session, nome)
@@ -60,7 +60,7 @@ async def delete_cliente(
 @router.patch("/cliente/{documento}")
 async def update_cliente(
     cliente: schema.ClienteUpdate,
-    documento:str,
+    documento: str,
     db_session: Session = Depends(get_session_db),
 ) -> dict:
     try:
@@ -82,6 +82,4 @@ async def search_cpf_cnpj(
     try:
         return crud.search_cpf_cnpj(db_session, documento)
     except Exception as e:
-        raise HTTPException(
-            status_code=503, detail=f"Cliente search failed: {str(e)}"
-        )
+        raise HTTPException(status_code=503, detail=f"Cliente search failed: {str(e)}")

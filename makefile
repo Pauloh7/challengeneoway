@@ -1,13 +1,13 @@
 .PHONY: test start stop clean
 
 # Definir a variável de ambiente para o arquivo .env
-ENV_FILE ?= .env.test
+
 
 	
 # Subir os containers de teste
 start:
-	@echo "Subindo containers usando o arquivo de ambiente: $(ENV_FILE)"
-	docker-compose --env-file $(ENV_FILE) up -d --build
+	@echo "Subindo containers"
+	docker-compose up -d --build
 
 # Rodar os testes dentro do container da API
 test: start
