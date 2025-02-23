@@ -8,8 +8,9 @@ class ClienteInputOutput(BaseModel):
     nome: str
     documento: str
     blocklist: Optional[bool] = False
-
+    class Config:
+        from_attributes = True
 
 class ClienteUpdate(BaseModel):
-    nome: str
-    blocklist: bool
+    nome: Optional[str] = None
+    blocklist: Optional[bool] = None

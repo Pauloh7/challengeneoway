@@ -3,9 +3,23 @@ from sqlalchemy.orm import Session
 from sqlalchemy import create_engine
 from models.cliente import Cliente
 from sqlalchemy.exc import IntegrityError
-from pycpfcnpj import cpfcnpj
+from pycpfcnpj import cnpj, cpf,cpfcnpj
+from api.exceptions import ClienteNotFoundError,ClienteIntegrityError,ClienteUnexpectedError,DocumentoInvalidError,DatabaseError
+from api import schema
+from api.schema import ClienteInputOutput
+import json
 import re
 
+def cpf_cnpj_validate(documento):
+    documento = re.sub(r'\D', '', documento)
+
+    if cpf.validate(documento):
+        return "CPF"
+    elif cnpj.validate(documento):
+        return "CNPJ"
+    None  
+
+    
 
 def create_cliente(
     db: Session,
@@ -13,46 +27,27 @@ def create_cliente(
     documento: str,
     blocklist: bool,
 ):
-
-    valid_cnpj = False
-    valid_cpf = False
-    pessoa_juridica = False
-
-    if len(documento) >= 14:
-        valid_cpf = cpfcnpj.validate(documento)
-    else:
-        return {
-            "msg": "Documento invalido: Por favor tente inserir o documento com os caracteres de formatação ou tente outro documento valido."
-        }
-
-    if len(documento) == 18:
-        valid_cnpj = cpfcnpj.validate(documento)
-        pessoa_juridica = True
-
-    elif len(documento) < 18 and not valid_cpf:
-        return {
-            "msg": "Documento invalido: Por favor tente inserir o documento com os caracteres de formatação ou tente outro documento valido."
-        }
-
-    if valid_cpf or valid_cnpj:
-        new_cliente = Cliente(
-            nome=nome,
-            documento=documento,
-            blocklist=blocklist,
-            pessoa_juridica=pessoa_juridica,
-        )
-        try:
-            db.add(new_cliente)
-            db.commit()
-            db.refresh(new_cliente)
-        except IntegrityError as e:
-            db.rollback()
-            return {"msg": "O documento já está cadastrado!"}
-        return {"msg": "Cliente criado com sucesso!"}
-    else:
-        return {
-            "msg": "Documento invalido: Por favor tente inserir o documento com os caracteres de formatação ou tente outro documento valido."
-        }
+    valid_documento = cpf_cnpj_validate(documento)
+    if not valid_documento:
+        raise DocumentoInvalidError("O documento inserido não é um CPF ou CNPJ válido")
+    
+    new_cliente = Cliente(
+        nome=nome,
+        documento=documento,
+        blocklist=blocklist,
+        pessoa_juridica = True if valid_documento == 'CNPJ' else False
+    )
+    try:
+        db.add(new_cliente)
+        db.commit()
+        db.refresh(new_cliente)
+        cliente_schema = ClienteInputOutput.from_orm(new_cliente)
+        cliente_dict = cliente_schema.dict()
+        return cliente_dict
+    except IntegrityError as e:
+        db.rollback()
+        raise ClienteIntegrityError(str(e))
+         
 
 
 def list_clientes(db: Session, nome=None):
@@ -62,42 +57,65 @@ def list_clientes(db: Session, nome=None):
     return query.all()
 
 
-def search_cpf_cnpj(db: Session, documento: str = None):
-
+def search_cpf_cnpj(db: Session, documento: str):
+    valid_documento = cpf_cnpj_validate(documento)
+    if not valid_documento:
+        raise DocumentoInvalidError("O documento inserido não é um CPF ou CNPJ válido")
     cliente = db.query(Cliente).filter(Cliente.documento == documento).first()
-    if cliente and cpfcnpj.validate(documento):
-        return {
-            "msg": f"Cliente com documento {cliente.documento} encontrado e validado!"
-        }
-    elif cliente and not cpfcnpj.validate(documento):
-        return {
-            "msg": f"Cliente com documento {cliente.documento} encontrado porem não é valido!"
-        }
-    elif not cliente:
-        return {"msg": f"Cliente não encontrado!"}
+    if not cliente:
+        raise ClienteNotFoundError("Cliente não encontrado")
+    cliente_schema = ClienteInputOutput.from_orm(cliente)
+    cliente_dict = cliente_schema.dict()
+    return cliente_dict 
+
 
 
 def update_cliente(
-    db: Session, nome: str = None, documento: str = None, blocklist: bool = None
+    db: Session, documento: str, cliente_update: schema.ClienteUpdate
 ):
+    """
+    Atualiza um cliente existente no banco de dados.
+    Args:
+        db (Session): A sessão do banco de dados a ser usada para a atualização.
+        documento (str): O documento do cliente a ser atualizado.
+        cliente_update (schema.ClienteUpdate): Input com os dados solicitados para atualização.
+    Returns:
+        Cliente: O objeto cliente atualizado.
+    Raises:
+        ClienteNotFoundError: Se nenhum cliente com o documento fornecido for encontrado.
+        ClienteIntegrityError: Se houver um erro de integridade durante a atualização.
+    """
     cliente = db.query(Cliente).filter(Cliente.documento == documento).first()
 
-    if cliente:
-        if nome:
-            cliente.nome = nome
-        if blocklist is not None:
-            cliente.blocklist = blocklist
+    if not cliente:
+        raise ClienteNotFoundError()
+    
+    for key, value in cliente_update.dict(exclude_unset=True).items():
+        setattr(cliente, key, value)
+    
+    try:
         db.commit()
-        db.refresh(cliente)
-    return {"msg": "Cliente atualizado com sucesso!"}
+        cliente = db.query(Cliente).filter(Cliente.documento == documento).first()
+        return cliente
+    
+    except Exception as e:
+        db.rollback()
+        raise DatabaseError(str(e))
+
 
 
 def delete_cliente(db: Session, cliente_documento: str):
     cliente = db.query(Cliente).filter(Cliente.documento == cliente_documento).first()
     if cliente:
-        db.delete(cliente)
-        db.commit()
-    return {"msg": "Cliente excluido com sucesso!"}
+        try:
+            db.delete(cliente)
+            db.commit()
+        except IntegrityError as e:
+            db.rollback()
+        raise ClienteIntegrityError(str(e))    
+    return cliente
+
+    
 
 
 
