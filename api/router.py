@@ -27,6 +27,7 @@ async def create_cliente(
             cliente.blocklist,
         )
     except Exception as e:
+        db_session.rollback()
         raise HTTPException(
             status_code=503, detail=f"Cliente creation failed: {str(e)}"
         )

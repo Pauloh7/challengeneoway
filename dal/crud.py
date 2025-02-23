@@ -46,6 +46,7 @@ def create_cliente(
             db.commit()
             db.refresh(new_cliente)
         except IntegrityError as e:
+            db.rollback()
             return {"msg": "O documento já está cadastrado!"}
         return {"msg": "Cliente criado com sucesso!"}
     else:
@@ -97,3 +98,6 @@ def delete_cliente(db: Session, cliente_documento: str):
         db.delete(cliente)
         db.commit()
     return {"msg": "Cliente excluido com sucesso!"}
+
+
+

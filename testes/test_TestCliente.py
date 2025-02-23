@@ -84,4 +84,29 @@ def test_create_cliente_duplicate_document(client):
     assert response2.status_code == 200
     assert response2.json() == {"msg": "O documento já está cadastrado!"}
 
-    
+
+def test_search_cpf_cnpj_valid(client, db_session):
+    # Adiciona cliente válido ao banco
+    cliente = Cliente(nome="Maria", documento="631.270.320-72")
+    db_session.add(cliente)
+    db_session.commit()
+
+    response = client.get(f"/cliente/{cliente.documento}")
+    assert response.status_code == 200
+    assert "encontrado e validado" in response.json()["msg"]
+
+def test_search_cpf_cnpj_invalid_document(client, db_session):
+    # Adiciona cliente com documento inválido
+    cliente = Cliente(nome="João", documento="000.000.000-00")
+    db_session.add(cliente)
+    db_session.commit()
+
+    response = client.get(f"/cliente/{cliente.documento}")
+    assert response.status_code == 200
+    assert "encontrado porem não é valido" in response.json()["msg"]
+
+def test_search_cpf_cnpj_not_found(client):
+    response = client.get("/cliente/999.999.999-99")
+    assert response.status_code == 200
+    assert "Cliente não encontrado" in response.json()["msg"]
+
