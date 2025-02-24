@@ -139,7 +139,6 @@ def update_cliente(
 
     try:
         db.commit()
-        cliente = db.query(Cliente).filter(Cliente.documento == documento).first()
         return cliente
 
     except Exception as e:
