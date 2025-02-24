@@ -8,8 +8,16 @@ class ClienteInputOutput(BaseModel):
     nome: str
     documento: str
     blocklist: Optional[bool] = False
+
     class Config:
         from_attributes = True
+
+
+class ClienteSearch(BaseModel):
+    """Schema do Json de input e output de cliente"""
+
+    nome: Optional[str] = None
+
 
 class ClienteUpdate(BaseModel):
     nome: Optional[str] = None

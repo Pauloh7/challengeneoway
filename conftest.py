@@ -51,4 +51,3 @@ def client(db_session):
     # Sobrescreve a dependência do banco no app
     app.dependency_overrides[get_session_db] = override_get_db
     return TestClient(app)
-

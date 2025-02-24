@@ -8,9 +8,10 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.exc import IntegrityError
 from unittest.mock import MagicMock
 
+
 class Test_list_clientes:
-    def test_list_clientes(self,client, db_session):
-        """Testa a listagem de clientes sem filtro."""
+    def test_list_clientes(self, client, db_session):
+        # Testa a listagem de clientes sem filtro.
 
         db_session.add_all(
             [
@@ -20,7 +21,7 @@ class Test_list_clientes:
             ]
         )
         db_session.commit()
-        response = client.get("/cliente")
+        response = client.post("/cliente_list", json={})
         assert response.status_code == 200
         data = response.json()
         assert isinstance(data, list)
@@ -29,42 +30,58 @@ class Test_list_clientes:
         # Verifica se os nomes estão corretos
         assert set(nomes) == {"Maria", "João", "José"}
 
-
-    def test_list_clientes_filtrado(self,client, db_session):
-        """Testa a listagem de clientes filtrada por nome."""
+    def test_list_clientes_filtrado(self, client, db_session):
+        # Testa a listagem de clientes com filtro de nome
         db_session.add_all(
             [
                 Cliente(nome="Maria", documento="91.368.469/0001-33"),
             ]
         )
         db_session.commit()
-        response = client.get("/cliente", params={"nome": "Maria"})
+        response = client.post("/cliente_list", json={"nome": "Maria"})
         assert response.status_code == 200
         data = response.json()
         assert len(data) == 1
         assert data[0]["nome"] == "Maria"
 
+    def test_list_clientes_not_found(self, client, db_session):
+        # Testa a listagem de cliente no caso do cliente nao ser encontrado
 
-    def test_list_clientes_sqlalchemy_error(self,client):
-        with patch("api.router.crud.list_clientes", side_effect=SQLAlchemyError("Erro no banco de dados")):
-            response = client.get("/cliente")
+        response = client.post("/cliente_list", json={"nome": "NomeInexistente"})
+        assert response.status_code == 404
+        assert "Cliente não encontrado" in response.json()["detail"]
+
+    def test_list_clientes_sqlalchemy_error(self, client):
+        # Testa a listagem de clientes no caso de erro no banco de dados
+        with patch(
+            "api.router.crud.list_clientes",
+            side_effect=SQLAlchemyError("Erro no banco de dados"),
+        ):
+            response = client.post("/cliente_list", json={"nome": "Maria"})
             assert response.status_code == 503
-            assert response.json() == {"detail": "Erro no banco de dados: Erro no banco de dados"}
+            assert response.json() == {
+                "detail": "Erro no banco de dados: Erro no banco de dados"
+            }
 
-
-    def test_list_clientes_generic_exception(self,client):
-        with patch("api.router.crud.list_clientes", side_effect=Exception("Erro inesperado")):
-            response = client.get("/cliente")
+    def test_list_clientes_generic_exception(self, client):
+        # Testa a listagem de clientes no caso de um erro de outra tipagem.
+        with patch(
+            "api.router.crud.list_clientes", side_effect=Exception("Erro inesperado")
+        ):
+            response = client.post("/cliente_list", json={"nome": "Maria"})
             assert response.status_code == 503
-            assert response.json() == {"detail": "Busca do cliente falhou: Erro inesperado"}
+            assert response.json() == {
+                "detail": "Busca do cliente falhou: Erro inesperado"
+            }
+
 
 class Test_create_cliente:
-    # Teste para criação bem-sucedida de cliente
-    def test_create_cliente_success(self,client):
+    def test_create_cliente_success(self, client):
+        # Teste para criação bem-sucedida de cliente
         payload = {
             "nome": "Maria",
             "documento": "91.368.469/0001-33",
-            "blocklist": False
+            "blocklist": False,
         }
         response = client.post("/cliente", json=payload)
         assert response.status_code == 200
@@ -73,45 +90,42 @@ class Test_create_cliente:
         assert data["documento"] == "91.368.469/0001-33"
         assert data["blocklist"] is False
 
-    # Teste para documento inválido
-    def test_create_cliente_invalid_document(self,client):
-        payload = {
-            "nome": "João",
-            "documento": "123456789",
-            "blocklist": False
-        }
+    def test_create_cliente_invalid_document(self, client):
+        # Teste para criação com documento invalido
+        payload = {"nome": "João", "documento": "123456789", "blocklist": False}
         response = client.post("/cliente", json=payload)
         assert response.status_code == 503
         assert "O documento inserido não é um CPF ou CNPJ válido" in response.text
 
-    # Teste para erro de integridade (duplicado)
-    def test_create_cliente_integrity_error(self,mocker,client):
-        mocker.patch("api.router.crud.create_cliente", side_effect=IntegrityError("duplicado", None, None))
+    def test_create_cliente_integrity_error(self, mocker, client):
+        # Teste para criação com erro de integridade documento duplicado
+        mocker.patch(
+            "api.router.crud.create_cliente",
+            side_effect=IntegrityError("duplicado", None, None),
+        )
         payload = {
             "nome": "José",
             "documento": "91.368.469/0001-33",
-            "blocklist": False
+            "blocklist": False,
         }
         response = client.post("/cliente", json=payload)
         assert response.status_code == 400
         assert "Erro ao salvar dados do cliente no banco de dados" in response.text
 
-    # Teste para exceção geral
-    def test_create_cliente_general_exception(self,mocker,client):
-        mocker.patch("api.router.crud.create_cliente", side_effect=Exception("Erro inesperado"))
-        payload = {
-            "nome": "Ana",
-            "documento": "91.368.469/0001-33",
-            "blocklist": False
-        }
+    def test_create_cliente_general_exception(self, mocker, client):
+        # Teste para criação com erros de outros tipos
+        mocker.patch(
+            "api.router.crud.create_cliente", side_effect=Exception("Erro inesperado")
+        )
+        payload = {"nome": "Ana", "documento": "91.368.469/0001-33", "blocklist": False}
         response = client.post("/cliente", json=payload)
         assert response.status_code == 503
         assert "Criação do cliente falhou" in response.text
 
 
-class Test_create_cliente:
+class Test_search_cpf_cnpj:
     def test_search_cpf_cnpj_valid(self, client, db_session):
-        # Adiciona cliente válido ao banco
+        # Teste de busca de cliente por CPF ou CNPJ valido
         cliente = Cliente(nome="Maria", documento="63127032072")
         db_session.add(cliente)
         db_session.commit()
@@ -122,22 +136,27 @@ class Test_create_cliente:
         assert response.json()["nome"] == cliente.nome
 
     def test_search_cpf_cnpj_invalid_document(self, client):
-        # Teste com documento inválido (formato incorreto)
+        # Teste de busca de cliente por CPF ou CNPJ inválido
         documento_invalido = "invalid_doc"
         response = client.get(f"/cliente/{documento_invalido}")
         assert response.status_code == 422  # Unprocessable Entity
-        assert "O documento inserido não é um CPF ou CNPJ válido" in response.json()["detail"]
+        assert (
+            "O documento inserido não é um CPF ou CNPJ válido"
+            in response.json()["detail"]
+        )
 
     def test_search_cpf_cnpj_not_found(self, client):
-        # Teste com documento válido que não existe no banco
+        # Teste de busca de cliente por CPF ou CNPJ válido que não existe no banco
         documento_nao_existente = "538.736.540-59"
         response = client.get(f"/cliente/{documento_nao_existente}")
         assert response.status_code == 404
         assert "Cliente não encontrado" in response.json()["detail"]
 
     def test_search_cpf_cnpj_db_error(self, mocker, client):
-        # Simula erro no banco de dados
-        mocker.patch("api.router.crud.search_cpf_cnpj", side_effect=Exception("DB error"))
+        # Teste de busca de cliente por CPF ou CNPJ com erro de banco de dados
+        mocker.patch(
+            "api.router.crud.search_cpf_cnpj", side_effect=Exception("DB error")
+        )
         documento = "63127032072"
         response = client.get(f"/cliente/{documento}")
         assert response.status_code == 503
@@ -152,7 +171,7 @@ class TestUpdateCliente:
             "nome": "João Silva",
             "documento": "123.456.789-00",
             "blocklist": False,
-            "pessoa_juridica": False
+            "pessoa_juridica": False,
         }
 
         # Insere um cliente para os testes
@@ -162,19 +181,23 @@ class TestUpdateCliente:
         db_session.query(Cliente).delete()
         db_session.commit()
 
-    def test_update_cliente_success(self,client):
+    def test_update_cliente_success(self, client):
+        # Teste de atualizar cliente com sucesso
         payload = {
             "nome": "João Atualizado",
             "blocklist": True,
         }
 
-        response = client.patch(f"/cliente/{self.cliente_existente['documento']}", json=payload)
+        response = client.patch(
+            f"/cliente/{self.cliente_existente['documento']}", json=payload
+        )
         assert response.status_code == 200
         data = response.json()
         assert data["nome"] == payload["nome"]
         assert data["blocklist"] == payload["blocklist"]
 
-    def test_update_cliente_not_found(self,client):
+    def test_update_cliente_not_found(self, client):
+        # Teste para atualizar cliente não encontrado
         payload = {
             "nome": "Cliente Inexistente",
         }
@@ -183,16 +206,16 @@ class TestUpdateCliente:
         assert response.status_code == 404
         assert response.json()["detail"] == "Cliente não encontrado"
 
-    def test_partial_update_cliente(self,client):
-        # Atualiza apenas o nome
+    def test_partial_update_cliente(self, client):
+        # Teste para atualizar apenas um dos atributos de cliente
         payload = {
             "nome": "Nome Parcial",
         }
 
-        response = client.patch(f"/cliente/{self.cliente_existente['documento']}", json=payload)
+        response = client.patch(
+            f"/cliente/{self.cliente_existente['documento']}", json=payload
+        )
         assert response.status_code == 200
         data = response.json()
         assert data["nome"] == payload["nome"]
         assert data["blocklist"] == self.cliente_existente["blocklist"]
-
-  
