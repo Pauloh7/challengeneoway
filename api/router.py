@@ -106,7 +106,7 @@ async def delete_cliente(
         )
 
 
-@router.patch("/cliente/{documento}")
+@router.patch("/cliente/{documento:path}")
 async def update_cliente(
     documento: str,
     cliente: schema.ClienteUpdate,
