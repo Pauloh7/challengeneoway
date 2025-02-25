@@ -4,15 +4,20 @@ Projeto desenvolvido a partir de desafio feito pela empresa Neoway.
 
 ## Descrição
 
-Este projeto tem como objetivo montar uma aplicação REST para cadastrar e listar clientes de uma empresa fictícia. 
+Este projeto tem como objetivo montar uma aplicação REST para cadastrar e listar clientes de uma empresa fictícia. A aplicação e o banco estarão rodando dentro de um docker que receberá as requisições, irá processá-las e entregar os resultados correspondetes. Todo o processo de criação do docker, do ambiente dentro do mesmo e das dependencias é orquestrado pelo Poetry, enquanto a configuração do banco principal e o banco de testes é feito pelo Alembic.
 
 ## Iniciando
 
 ### Dependencias
-
+* Python 3.11-slim
 * Docker
-* Postman: Para requisições de HTTP de teste (Qualquer ferramenta que execute requisições HTTP pode ser usado). (https://www.postman.com/downloads/)
-
+##### Windows Docker
+https://docs.docker.com/desktop/setup/install/windows-install/
+##### Linux Docker
+```
+sudo apt update
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
 ### Instalação
 
 #### Clonar projeto do git.
@@ -30,71 +35,252 @@ git clone git@github.com:Pauloh7/challengeneoway.git
 ```
 docker-compose up --build
 ```
-*Caso nao crie a tabela Cliente no banco de dados utilize o comando
+* O docker compose irá rodar o alembic na primeira execução, caso não seja criada a tabela Cliente no banco de dados ou tenha algum problema utilize o comando abaixo para criação da tabela
 ```
 docker exec -it api_neoway poetry run alembic upgrade head
 ```
 #### Executando Projeto
-##### Criar Cliente
-* Abrir o Postman.
-* Preencher a barra da URL de requisição com o endereço: 127.0.0.1:8000/cliente
-* Alterar a opção de envio setada em get para post. (A requisição POST deverá ser feita estritamente pelo método HTTP.)
-* Selecionar a opção Body.
-* Selecionar raw e alterar de text para json, mudando assim o Content-Type.
-* Preencher a caixa de texto com o seguinte json:
-```
-{
-    "nome":"José",
-    "documento": "902.373.150-68",
-    "blocklist": "False"
-}
-```
-* Clicar em send
-* Na caixa body inferior deve ser exibido o cliente criado.
-#### Criar segundo Cliente
-* Preencher a caixa de texto com o seguinte json:
-```
-{
-    "nome":"Carlos",
-    "documento": "06.891.982/0001-35"
-}
-```
-* Clicar em send
-* Na caixa body inferior deve ser exibido o segundo cliente criado.
 
-##### Listar Cliente
-* Preencher a barra da URL de requisição com o endereço: 127.0.0.1:8000/cliente_list
-* Clicar em send
-* Na caixa body inferior deve ser exibido todos os clientes em ordem alfabética.
-##### Listar Cliente José
-* Preencher a barra da URL de requisição com o endereço: 127.0.0.1:8000/cliente_list
-* Preencher a caixa de texto com o seguinte json:
+# Criando um Cliente no Banco
+
+## Exemplo de Chamada
+
 ```
+curl -X POST \
+    "http://0.0.0.0:8000/cliente" \
+    -H "Content-Type: application/json" \
+    -H "Accept: application/json" \
+    -d '{
+         "nome": "Bruno",
+         "documento": "065.556.430-64"
+        }'
+```
+
+## Parâmetros da Requisição
+
+| Parâmetro  | Tipo   | Descrição |
+|------------|--------|-------------|
+| nome       | string | Nome do cliente a ser criado no banco |
+| documento  | string | Documento CPF ou CNPJ do cliente a ser criado |
+| block_list | boolean (opcional) | Indica se o cliente está na lista bloqueada |
+
+## Exemplo de Resposta
+
+```
+HTTP/1.1 200 OK
+Content-Type: application/json
+
 {
-    "nome":"José"
+    "nome": "Bruno",
+    "documento": "065.556.430-64",
+    "blocklist": false
 }
 ```
-* Clicar em send
-* Na caixa body inferior deve ser exibido os dados do cliente José.
-##### Deletar Cliente
-* Preencher a barra da URL de requisição com o endereço: 127.0.0.1:8000/cliente/902.373.150-68
-* Alterar a opção de envio setada em post para delete.
-* Clicar em send
-* Na caixa body inferior deve ser exibido a mensagem "Cliente Deletado!".
-##### Atualizar Cliente
-* Preencher a barra da URL de requisição com o endereço: 127.0.0.1:8000/cliente/06.891.982/0001-35
-* Alterar a opção de envio setada em delete para patch.
-* Selecionar a opção Body.
-* Preencher a caixa de texto com o seguinte json:
+
+# Listando Clientes do Banco
+## Exemplo de Chamada
+
 ```
+curl -X POST \
+    "http://0.0.0.0:8000/cliente_list" \
+    -H "Content-Type: application/json" \
+    -H "Accept: application/json" \
+    -d '{
+         "nome": "Bruno"
+        }'
+```
+
+## Parâmetros da Requisição
+
+| Parâmetro  | Tipo   | Descrição |
+|------------|--------|-------------|
+| nome       | string (opcional)| Nome do cliente a ser buscado no banco |
+
+## Exemplo de Resposta
+
+```
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+[
+    {
+        "nome": "Ana",
+        "documento": "605.120.690-69",
+        "blocklist": true
+    }
+    {
+        "nome": "Bruno",
+        "documento": "065.556.430-64",
+        "blocklist": false
+    }
+    {
+        "nome": "Carlos",
+        "documento": "93.074.074/0001-53",
+        "blocklist": false
+    }
+]
+```
+### Busca pelo nome
+## Exemplo de Chamada
+
+```
+curl -X POST \
+    "http://0.0.0.0:8000/cliente_list" \
+    -H "Content-Type: application/json" \
+    -H "Accept: application/json" \
+    -d '{
+         "nome": "Bruno"
+        }'
+```
+
+## Parâmetros da Requisição
+
+| Parâmetro  | Tipo   | Descrição |
+|------------|--------|-------------|
+| nome       | string (opcional)| Nome do cliente a ser buscado no banco |
+
+## Exemplo de Resposta
+```
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+[
+    {
+        "nome": "Bruno",
+        "documento": "065.556.430-64",
+        "blocklist": false
+    }
+]
+```
+# Buscando Cliente por CPF ou CNPJ
+
+## Exemplo de Chamada
+
+```
+curl -X GET \
+    "http://0.0.0.0:8000/cliente/065.556.430-64" \
+    -H "Accept: application/json"
+```
+
+## Parâmetros da Requisição
+
+| Parâmetro  | Tipo   | Descrição |
+|------------|--------|-------------|
+| documento  | string | CPF ou CNPJ do cliente a ser buscado |
+
+## Exemplo de Resposta
+
+```
+HTTP/1.1 200 OK
+Content-Type: application/json
+
 {
-    "blocklist":"true"
+    "nome": "Bruno",
+    "documento": "065.556.430-64",
+    "blocklist": false
 }
 ```
-* Clicar em send
-* Na caixa body inferior deve ser exibido os dados do cliente Carlos com blocklist alterado para True.
-##### Buscar por CPF ou CNPJ
-* Preencher a barra da URL de requisição com o endereço: 127.0.0.1:8000/cliente/902.373.150-68
-* Alterar a opção de envio setada em patch para get.
-* Clicar em send
-* Na caixa body inferior deve ser exibido a mensagem os dados de José.
+# Verificando o Status do Serviço
+
+## Exemplo de Chamada
+
+```
+curl -X GET "http://0.0.0.0:8000/status" -H "Accept: application/json"
+```
+
+## Exemplo de Resposta
+
+```
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+    "uptime": "00:05:23",
+    "status": "healthy",
+    "database": "connected",
+    "request_count": 42
+}
+```
+
+# Deletando um Cliente no Banco
+
+## Exemplo de Chamada
+
+```
+curl -X DELETE \
+    "http://0.0.0.0:8000/cliente/065.556.430-64" \
+    -H "Accept: application/json"
+```
+
+## Parâmetros da Requisição
+
+| Parâmetro  | Tipo   | Descrição |
+|------------|--------|-------------|
+| documento  | string | CPF ou CNPJ do cliente a ser deletado |
+
+## Exemplo de Resposta
+
+```
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+    "message": "Cliente deletado com sucesso",
+}
+```
+# Atualizando um Cliente no Banco
+
+## Exemplo de Chamada
+
+```
+curl -X PATCH \
+    "http://0.0.0.0:8000/cliente/065.556.430-64" \
+    -H "Content-Type: application/json" \
+    -H "Accept: application/json" \
+    -d '{
+         "nome": "Bruno Silva",
+         "blocklist": true
+        }'
+```
+
+## Parâmetros da Requisição
+
+| Parâmetro  | Tipo   | Descrição |
+|------------|--------|-------------|
+| documento  | string | CPF ou CNPJ do cliente a ser atualizado |
+| nome       | string (opcional) | Novo nome do cliente |
+| blocklist  | boolean (opcional) | Indica se o cliente está na lista bloqueada |
+
+## Exemplo de Resposta
+
+```
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+    "nome": "Bruno Silva",
+    "documento": "065.556.430-64",
+    "blocklist": true
+}
+```
+
+### Executando os Testes
+#### No Windows
+* Baixar o git/bash em https://git-scm.com/downloads/win
+* Abrir um terminal git/bash
+* Executar o comando
+```
+make test
+```
+* Os testes devem executar automaticamente e o resultado será exibido na tela
+#### No linux
+* Abra o terminal
+* Navegue até o diretorio do projeto
+* Rode o comando
+```
+make test
+```
+* Os testes devem executar automaticamente e o resultado será exibido na tela
+## Autor
+
+[Paulo Henrique De Souza Gomes](https://www.linkedin.com/in/paulo-henrique-4a849139/)
