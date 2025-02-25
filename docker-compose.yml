@@ -13,11 +13,17 @@ services:
       - .env
     environment:
       - PYTHONPATH=/challengeneoway
+    healthcheck:  # 🔥 Adiciona um healthcheck para verificar quando o Postgres estiver pronto
+      test: ["CMD-SHELL", "pg_isready -U postgres || exit 1"]
+      interval: 5s
+      retries: 5
+      start_period: 5s
   app:
     build: .
     container_name: api_neoway
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     volumes:
       - .:/app
     env_file: 
@@ -37,7 +43,3 @@ services:
 
 volumes:
   postgres_data:
-
-  
-
-  
