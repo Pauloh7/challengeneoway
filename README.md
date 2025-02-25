@@ -4,7 +4,7 @@ Projeto desenvolvido a partir de desafio feito pela empresa Neoway.
 
 ## Descrição
 
-Este projeto tem como objetivo montar uma aplicação REST para cadastrar e listar clientes de uma empresa fictícia. 
+Este projeto tem como objetivo montar uma aplicação REST para cadastrar e listar clientes de uma empresa fictícia. A aplicação e o banco estarão rodando dentro de um docker que receberá as requisições, irá processá-las e entregar os resultados correspondetes.
 
 ## Iniciando
 
@@ -30,7 +30,7 @@ git clone git@github.com:Pauloh7/challengeneoway.git
 ```
 docker-compose up --build
 ```
-*Caso nao crie a tabela Cliente no banco de dados utilize o comando
+* O docker compose irá rodar o alembic na primeira execução, caso não seja criada a tabela Cliente no banco de dados ou tenha algum problema utilize o comando abaixo para criação da tabela
 ```
 docker exec -it api_neoway poetry run alembic upgrade head
 ```
@@ -98,3 +98,24 @@ docker exec -it api_neoway poetry run alembic upgrade head
 * Alterar a opção de envio setada em patch para get.
 * Clicar em send
 * Na caixa body inferior deve ser exibido a mensagem os dados de José.
+### Executando os Testes
+#### No windows 
+* Baixe o git/bash em https://www.webdevdrops.com/git-bash-como-instalar-usar
+* Abra o gitbash
+* Navegue até o diretorio do projeto
+* Rode o comando
+```
+make test
+```
+* Os testes devem executar automaticamente e o resultado será exibido na tela
+#### No linux
+* Abra o terminal
+* Navegue até o diretorio do projeto
+* Rode o comando
+```
+make test
+```
+* Os testes devem executar automaticamente e o resultado será exibido na tela
+## Autor
+
+[Paulo Henrique De Souza Gomes](https://www.linkedin.com/in/paulo-henrique-4a849139/)
