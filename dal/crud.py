@@ -10,8 +10,7 @@ from api.exceptions import (
 )
 from api import schema
 import re
-from sqlalchemy.exc import IntegrityError,SQLAlchemyError
-
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 
 def cpf_cnpj_validate(documento: str) -> str:
@@ -61,7 +60,7 @@ def create_cliente(
         blocklist=blocklist,
         pessoa_juridica=True if valid_documento == "CNPJ" else False,
     )
-    
+
     try:
         db.add(new_cliente)
         db.commit()
@@ -90,8 +89,7 @@ def list_clientes(db: Session, nome: str = None) -> list[Cliente]:
     if not list_clientes:
         raise ClienteNotFoundError("Cliente não encontrado")
     return list_clientes
-    
-    
+
 
 def search_cpf_cnpj(db: Session, documento: str) -> Cliente:
     """
@@ -164,6 +162,4 @@ def delete_cliente(db: Session, documento: str) -> dict:
         except IntegrityError as e:
             db.rollback()
             raise ClienteIntegrityError(str(e))
-    return {"msg":
-            "Cliente Deletado!"
-            }
+    return {"msg": "Cliente Deletado!"}

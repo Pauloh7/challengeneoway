@@ -74,13 +74,13 @@ class Test_create_cliente:
         assert response.status_code == 400
         assert "O documento inserido não é um CPF ou CNPJ válido" in response.text
 
-    def test_create_cliente_integrity_error(self, mocker, client,db_session):
+    def test_create_cliente_integrity_error(self, mocker, client, db_session):
         # Teste para criação com erro de integridade documento duplicado
         cliente_data = {
-        "nome": "José",
-        "documento": "91.368.469/0001-33",
-        "blocklist": False
-    }
+            "nome": "José",
+            "documento": "91.368.469/0001-33",
+            "blocklist": False,
+        }
 
         # Inserir o cliente no banco diretamente
         cliente = Cliente(**cliente_data)
@@ -93,8 +93,6 @@ class Test_create_cliente:
         # Validações
         assert response.status_code == 400
         assert "Erro ao salvar dados do cliente no banco de dados" in response.text
-            
-
 
 
 class Test_search_cpf_cnpj:
@@ -125,7 +123,6 @@ class Test_search_cpf_cnpj:
         response = client.get(f"/cliente/{documento_nao_existente}")
         assert response.status_code == 404
         assert "Cliente não encontrado" in response.json()["detail"]
-
 
 
 class TestUpdateCliente:

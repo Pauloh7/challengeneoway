@@ -9,7 +9,6 @@ from dal import crud
 from fastapi import APIRouter
 
 
-
 router = APIRouter()
 
 
@@ -35,9 +34,6 @@ async def create_cliente(
     )
 
 
-    
-
-
 @router.post("/cliente_list", response_model=List[ClienteInputOutput])
 async def list_clientes(
     cliente: ClienteSearch, db_session: Session = Depends(get_session_db)
@@ -52,7 +48,6 @@ async def list_clientes(
     """
 
     return crud.list_clientes(db_session, cliente.nome)
-    
 
 
 @router.delete("/cliente/{documento:path}")
@@ -68,9 +63,8 @@ async def delete_cliente(
     Returns:
         ClienteInputOutput: O objeto cliente deletado no formato schema.ClienteInputOutput.
     """
-    
+
     return crud.delete_cliente(db_session, documento)
-    
 
 
 @router.patch("/cliente/{documento:path}")
@@ -109,5 +103,3 @@ async def search_cpf_cnpj(
         DocumentoInvalidError: Se o documento for invalido.
     """
     return crud.search_cpf_cnpj(db_session, documento)
-    
-
