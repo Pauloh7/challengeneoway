@@ -11,9 +11,9 @@ Este projeto tem como objetivo montar uma aplicação REST para cadastrar e list
 ### Dependencias
 * Python 3.11-slim
 * Docker
-##### Windows
+##### Windows Docker
 https://docs.docker.com/desktop/setup/install/windows-install/
-##### Linux
+##### Linux Docker
 ```
 sudo apt update
 sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
