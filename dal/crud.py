@@ -29,7 +29,7 @@ def cpf_cnpj_validate(documento: str) -> str:
         return "CPF"
     elif cnpj.validate(documento):
         return "CNPJ"
-    None
+    return None
 
 
 def create_cliente(
