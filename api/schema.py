@@ -1,5 +1,6 @@
 from pydantic import BaseModel
 from typing import Optional
+from pydantic import ConfigDict
 
 
 class ClienteInputOutput(BaseModel):
@@ -9,8 +10,7 @@ class ClienteInputOutput(BaseModel):
     documento: str
     blocklist: Optional[bool] = False
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ClienteSearch(BaseModel):

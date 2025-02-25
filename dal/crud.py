@@ -134,7 +134,7 @@ def update_cliente(
     if not cliente:
         raise ClienteNotFoundError()
 
-    for key, value in cliente_update.dict(exclude_unset=True).items():
+    for key, value in cliente_update.model_dump(exclude_unset=True).items():
         setattr(cliente, key, value)
 
     try:
