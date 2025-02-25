@@ -9,6 +9,7 @@ class ClienteInputOutput(BaseModel):
     nome: str
     documento: str
     blocklist: Optional[bool] = False
+    pessoa_juridica: Optional[bool] = False
 
     model_config = ConfigDict(from_attributes=True)
 

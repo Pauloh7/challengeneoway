@@ -15,6 +15,8 @@ from api import schema
 from api.schema import ClienteInputOutput
 import json
 import re
+from sqlalchemy.exc import IntegrityError,SQLAlchemyError
+from fastapi import HTTPException
 
 
 def cpf_cnpj_validate(documento: str) -> str:
@@ -64,6 +66,7 @@ def create_cliente(
         blocklist=blocklist,
         pessoa_juridica=True if valid_documento == "CNPJ" else False,
     )
+    
     try:
         db.add(new_cliente)
         db.commit()
@@ -71,7 +74,7 @@ def create_cliente(
         return new_cliente
     except IntegrityError as e:
         db.rollback()
-        raise ClienteIntegrityError(str(e))
+        raise ClienteIntegrityError()
 
 
 def list_clientes(db: Session, nome: str = None) -> list[Cliente]:
@@ -92,7 +95,8 @@ def list_clientes(db: Session, nome: str = None) -> list[Cliente]:
     if not list_clientes:
         raise ClienteNotFoundError("Cliente não encontrado")
     return list_clientes
-
+    
+    
 
 def search_cpf_cnpj(db: Session, documento: str) -> Cliente:
     """

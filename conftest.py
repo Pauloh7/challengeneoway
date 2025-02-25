@@ -35,7 +35,7 @@ def db_session():
         session.close()  # Fecha a sessão
         transaction.rollback()  # Desfaz as alterações feitas no teste
         connection.close()  # Fecha a conexão
-
+        
 
 # ⚡ Fixture para o cliente FastAPI
 @pytest.fixture

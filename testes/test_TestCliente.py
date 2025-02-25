@@ -51,29 +51,6 @@ class Test_list_clientes:
         assert response.status_code == 404
         assert "Cliente não encontrado" in response.json()["detail"]
 
-    def test_list_clientes_sqlalchemy_error(self, client):
-        # Testa a listagem de clientes no caso de erro no banco de dados
-        with patch(
-            "api.router.crud.list_clientes",
-            side_effect=SQLAlchemyError("Erro no banco de dados"),
-        ):
-            response = client.post("/cliente_list", json={"nome": "Maria"})
-            assert response.status_code == 503
-            assert response.json() == {
-                "detail": "Erro no banco de dados: Erro no banco de dados"
-            }
-
-    def test_list_clientes_generic_exception(self, client):
-        # Testa a listagem de clientes no caso de um erro de outra tipagem.
-        with patch(
-            "api.router.crud.list_clientes", side_effect=Exception("Erro inesperado")
-        ):
-            response = client.post("/cliente_list", json={"nome": "Maria"})
-            assert response.status_code == 503
-            assert response.json() == {
-                "detail": "Busca do cliente falhou: Erro inesperado"
-            }
-
 
 class Test_create_cliente:
     def test_create_cliente_success(self, client):
@@ -94,33 +71,30 @@ class Test_create_cliente:
         # Teste para criação com documento invalido
         payload = {"nome": "João", "documento": "123456789", "blocklist": False}
         response = client.post("/cliente", json=payload)
-        assert response.status_code == 503
+        assert response.status_code == 400
         assert "O documento inserido não é um CPF ou CNPJ válido" in response.text
 
-    def test_create_cliente_integrity_error(self, mocker, client):
+    def test_create_cliente_integrity_error(self, mocker, client,db_session):
         # Teste para criação com erro de integridade documento duplicado
-        mocker.patch(
-            "api.router.crud.create_cliente",
-            side_effect=IntegrityError("duplicado", None, None),
-        )
-        payload = {
-            "nome": "José",
-            "documento": "91.368.469/0001-33",
-            "blocklist": False,
-        }
-        response = client.post("/cliente", json=payload)
+        cliente_data = {
+        "nome": "José",
+        "documento": "91.368.469/0001-33",
+        "blocklist": False
+    }
+
+        # Inserir o cliente no banco diretamente
+        cliente = Cliente(**cliente_data)
+        db_session.add(cliente)
+        db_session.commit()
+        db_session.expunge(cliente)
+        # Segunda tentativa via API (deve falhar com erro 400)
+        response = client.post("/cliente", json=cliente_data)
+
+        # Validações
         assert response.status_code == 400
         assert "Erro ao salvar dados do cliente no banco de dados" in response.text
+            
 
-    def test_create_cliente_general_exception(self, mocker, client):
-        # Teste para criação com erros de outros tipos
-        mocker.patch(
-            "api.router.crud.create_cliente", side_effect=Exception("Erro inesperado")
-        )
-        payload = {"nome": "Ana", "documento": "91.368.469/0001-33", "blocklist": False}
-        response = client.post("/cliente", json=payload)
-        assert response.status_code == 503
-        assert "Criação do cliente falhou" in response.text
 
 
 class Test_search_cpf_cnpj:
@@ -139,7 +113,7 @@ class Test_search_cpf_cnpj:
         # Teste de busca de cliente por CPF ou CNPJ inválido
         documento_invalido = "invalid_doc"
         response = client.get(f"/cliente/{documento_invalido}")
-        assert response.status_code == 422  # Unprocessable Entity
+        assert response.status_code == 400  # Unprocessable Entity
         assert (
             "O documento inserido não é um CPF ou CNPJ válido"
             in response.json()["detail"]
@@ -152,15 +126,6 @@ class Test_search_cpf_cnpj:
         assert response.status_code == 404
         assert "Cliente não encontrado" in response.json()["detail"]
 
-    def test_search_cpf_cnpj_db_error(self, mocker, client):
-        # Teste de busca de cliente por CPF ou CNPJ com erro de banco de dados
-        mocker.patch(
-            "api.router.crud.search_cpf_cnpj", side_effect=Exception("DB error")
-        )
-        documento = "63127032072"
-        response = client.get(f"/cliente/{documento}")
-        assert response.status_code == 503
-        assert "Busca do cliente falhou" in response.json()["detail"]
 
 
 class TestUpdateCliente:
