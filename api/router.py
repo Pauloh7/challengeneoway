@@ -1,5 +1,4 @@
-from fastapi import FastAPI, Request, HTTPException, Depends, Query
-from models import cliente
+from fastapi import Depends
 from api import schema
 from sqlalchemy.orm import Session
 from sqlalchemy.sql import text
@@ -8,11 +7,7 @@ from typing import List
 from api.schema import ClienteInputOutput, ClienteSearch
 from dal import crud
 from fastapi import APIRouter
-from api.exceptions import (
-    ClienteIntegrityError,
-    DocumentoInvalidError,
-    ClienteNotFoundError,
-)
+
 
 
 router = APIRouter()

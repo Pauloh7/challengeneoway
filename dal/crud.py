@@ -1,22 +1,17 @@
-from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import Session
-from sqlalchemy import create_engine
 from models.cliente import Cliente
 from sqlalchemy.exc import IntegrityError
-from pycpfcnpj import cnpj, cpf, cpfcnpj
+from pycpfcnpj import cnpj, cpf
 from api.exceptions import (
     ClienteNotFoundError,
     ClienteIntegrityError,
-    ClienteUnexpectedError,
     DocumentoInvalidError,
     DatabaseError,
 )
 from api import schema
-from api.schema import ClienteInputOutput
-import json
 import re
 from sqlalchemy.exc import IntegrityError,SQLAlchemyError
-from fastapi import HTTPException
+
 
 
 def cpf_cnpj_validate(documento: str) -> str:
