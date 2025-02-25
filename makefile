@@ -1,9 +1,6 @@
 .PHONY: test start stop clean
 
-# Definir a variável de ambiente para o arquivo .env
 
-
-	
 # Subir os containers de teste
 start:
 	@echo "Subindo containers"
