@@ -103,6 +103,9 @@ curl -X POST \
     "http://0.0.0.0:8000/cliente_list" \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
+   -d '{
+
+         }'
 ```
 
 #### Parâmetros da Requisição
