@@ -1,33 +1,52 @@
-# Challenge Neoway
+# Introdução Challenge Neoway
 
 Projeto desenvolvido a partir de desafio feito pela empresa Neoway.
 
-## Descrição
+# Descrição
 
-Este projeto tem como objetivo montar uma aplicação REST para cadastrar e listar clientes de uma empresa fictícia. A aplicação e o banco estarão rodando dentro de um docker que receberá as requisições, irá processá-las e entregar os resultados correspondetes. Todo o processo de criação do docker, do ambiente dentro do mesmo e das dependencias é orquestrado pelo Poetry, enquanto a configuração do banco principal e o banco de testes é feito pelo Alembic.
+Este projeto tem como objetivo montar uma aplicação REST para cadastrar e listar clientes de uma empresa fictícia. A aplicação e o banco estarão rodando dentro de um docker que receberá as requisições, irá processá-las e entregar os resultados correspondentes. Todo o processo de criação do docker, do ambiente dentro do mesmo e das dependencias é orquestrado pelo Poetry, enquanto a configuração do banco principal e o banco de testes é feito pelo Alembic.
 
-## Iniciando
+## 📖 Sumário
 
-### Dependencias
-* Python 3.11-slim
+1. [Introdução](#introdução-challenge-neoway)  
+2. [Descrição](#descrição)  
+3. [Iniciando](#iniciando)  
+   - [Dependências](#dependências)  
+   - [Instalação](#instalação)  
+   - [Executando o Projeto](#executando-projeto)  
+4. [Funcionalidades da API](#funcionalidades-da-api)  
+   - [Criando um Cliente](#criando-um-cliente-no-banco)  
+   - [Listando Clientes](#listando-clientes-do-banco)  
+   - [Busca por Nome](#busca-pelo-nome)  
+   - [Busca por CPF ou CNPJ](#buscando-cliente-por-cpf-ou-cnpj)  
+   - [Deletando um Cliente](#deletando-um-cliente-no-banco)  
+   - [Atualizando um Cliente](#atualizando-um-cliente-no-banco)  
+   - [Verificando o Status do Serviço](#verificando-o-status-do-serviço)  
+5. [Executando os Testes](#executando-os-testes)  
+6. [Autor](#autor)  
+
+# Iniciando
+
+## Dependências
+* Python 3.11
 * Docker
-##### Windows Docker
+##### Windows
 https://docs.docker.com/desktop/setup/install/windows-install/
-##### Linux Docker
+##### Linux
 ```
 sudo apt update
 sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 ```
-### Instalação
+## Instalação
 
-#### Clonar projeto do git.
+### Clonar projeto do git.
 * Abrir terminal
 * Navegar até a pasta para onde desejar importar o projeto
 * Executar o comando
 ```
 git clone git@github.com:Pauloh7/challengeneoway.git
 ```
-#### Executando Projeto
+## Executando Projeto
 ##### Buildar docker e subir aplicação com banco e api.
 * Abrir terminal ou powershell
 * Navegar até a pasta do projeto
@@ -39,11 +58,10 @@ docker-compose up --build
 ```
 docker exec -it api_neoway poetry run alembic upgrade head
 ```
-#### Executando Projeto
+## Funcionalidades da API
+### Criando um Cliente no Banco
 
-# Criando um Cliente no Banco
-
-## Exemplo de Chamada
+#### Exemplo de Chamada
 
 ```
 curl -X POST \
@@ -56,7 +74,7 @@ curl -X POST \
         }'
 ```
 
-## Parâmetros da Requisição
+#### Parâmetros da Requisição
 
 | Parâmetro  | Tipo   | Descrição |
 |------------|--------|-------------|
@@ -64,7 +82,7 @@ curl -X POST \
 | documento  | string | Documento CPF ou CNPJ do cliente a ser criado |
 | block_list | boolean (opcional) | Indica se o cliente está na lista bloqueada |
 
-## Exemplo de Resposta
+#### Exemplo de Resposta
 
 ```
 HTTP/1.1 200 OK
@@ -77,26 +95,26 @@ Content-Type: application/json
 }
 ```
 
-# Listando Clientes do Banco
-## Exemplo de Chamada
+### Listando Clientes do Banco
+#### Exemplo de Chamada
 
 ```
 curl -X POST \
     "http://0.0.0.0:8000/cliente_list" \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{
-         "nome": "Bruno"
-        }'
+   -d '{
+         "nome":""
+      }'
 ```
 
-## Parâmetros da Requisição
+#### Parâmetros da Requisição
 
 | Parâmetro  | Tipo   | Descrição |
 |------------|--------|-------------|
 | nome       | string (opcional)| Nome do cliente a ser buscado no banco |
 
-## Exemplo de Resposta
+#### Exemplo de Resposta
 
 ```
 HTTP/1.1 200 OK
@@ -107,21 +125,24 @@ Content-Type: application/json
         "nome": "Ana",
         "documento": "605.120.690-69",
         "blocklist": true
+        "pessoa_juridica":false
     }
     {
         "nome": "Bruno",
         "documento": "065.556.430-64",
         "blocklist": false
+        "pessoa_juridica":false    
     }
     {
         "nome": "Carlos",
         "documento": "93.074.074/0001-53",
         "blocklist": false
+        "pessoa_juridica":True
     }
 ]
 ```
 ### Busca pelo nome
-## Exemplo de Chamada
+#### Exemplo de Chamada
 
 ```
 curl -X POST \
@@ -133,13 +154,13 @@ curl -X POST \
         }'
 ```
 
-## Parâmetros da Requisição
+#### Parâmetros da Requisição
 
 | Parâmetro  | Tipo   | Descrição |
 |------------|--------|-------------|
 | nome       | string (opcional)| Nome do cliente a ser buscado no banco |
 
-## Exemplo de Resposta
+#### Exemplo de Resposta
 ```
 HTTP/1.1 200 OK
 Content-Type: application/json
@@ -149,12 +170,13 @@ Content-Type: application/json
         "nome": "Bruno",
         "documento": "065.556.430-64",
         "blocklist": false
+        "pessoa_juridica":false 
     }
 ]
 ```
-# Buscando Cliente por CPF ou CNPJ
+### Buscando Cliente por CPF ou CNPJ
 
-## Exemplo de Chamada
+#### Exemplo de Chamada
 
 ```
 curl -X GET \
@@ -162,13 +184,13 @@ curl -X GET \
     -H "Accept: application/json"
 ```
 
-## Parâmetros da Requisição
+#### Parâmetros da Requisição
 
 | Parâmetro  | Tipo   | Descrição |
 |------------|--------|-------------|
 | documento  | string | CPF ou CNPJ do cliente a ser buscado |
 
-## Exemplo de Resposta
+#### Exemplo de Resposta
 
 ```
 HTTP/1.1 200 OK
@@ -178,33 +200,13 @@ Content-Type: application/json
     "nome": "Bruno",
     "documento": "065.556.430-64",
     "blocklist": false
-}
-```
-# Verificando o Status do Serviço
-
-## Exemplo de Chamada
-
-```
-curl -X GET "http://0.0.0.0:8000/status" -H "Accept: application/json"
-```
-
-## Exemplo de Resposta
-
-```
-HTTP/1.1 200 OK
-Content-Type: application/json
-
-{
-    "uptime": "00:05:23",
-    "status": "healthy",
-    "database": "connected",
-    "request_count": 42
+    "pessoa_juridica":false 
 }
 ```
 
-# Deletando um Cliente no Banco
+### Deletando um Cliente no Banco
 
-## Exemplo de Chamada
+#### Exemplo de Chamada
 
 ```
 curl -X DELETE \
@@ -212,13 +214,13 @@ curl -X DELETE \
     -H "Accept: application/json"
 ```
 
-## Parâmetros da Requisição
+#### Parâmetros da Requisição
 
 | Parâmetro  | Tipo   | Descrição |
 |------------|--------|-------------|
 | documento  | string | CPF ou CNPJ do cliente a ser deletado |
 
-## Exemplo de Resposta
+#### Exemplo de Resposta
 
 ```
 HTTP/1.1 200 OK
@@ -228,9 +230,9 @@ Content-Type: application/json
     "message": "Cliente deletado com sucesso",
 }
 ```
-# Atualizando um Cliente no Banco
+### Atualizando um Cliente no Banco
 
-## Exemplo de Chamada
+#### Exemplo de Chamada
 
 ```
 curl -X PATCH \
@@ -243,7 +245,7 @@ curl -X PATCH \
         }'
 ```
 
-## Parâmetros da Requisição
+#### Parâmetros da Requisição
 
 | Parâmetro  | Tipo   | Descrição |
 |------------|--------|-------------|
@@ -251,7 +253,7 @@ curl -X PATCH \
 | nome       | string (opcional) | Novo nome do cliente |
 | blocklist  | boolean (opcional) | Indica se o cliente está na lista bloqueada |
 
-## Exemplo de Resposta
+#### Exemplo de Resposta
 
 ```
 HTTP/1.1 200 OK
@@ -261,6 +263,28 @@ Content-Type: application/json
     "nome": "Bruno Silva",
     "documento": "065.556.430-64",
     "blocklist": true
+    "pessoa_juridica":false 
+}
+```
+### Verificando o Status do Serviço
+
+#### Exemplo de Chamada
+
+```
+curl -X GET "http://0.0.0.0:8000/status" -H "Accept: application/json"
+```
+
+#### Exemplo de Resposta
+
+```
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+    "uptime": "00:05:23",
+    "status": "healthy",
+    "database": "connected",
+    "request_count": 42
 }
 ```
 
