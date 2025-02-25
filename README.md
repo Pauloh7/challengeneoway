@@ -8,12 +8,12 @@ Este projeto tem como objetivo montar uma aplicação REST para cadastrar e list
 
 ## 📖 Sumário
 
-1. [Introdução](#introdução)  
+1. [Introdução](#introdução-challenge-neoway)  
 2. [Descrição](#descrição)  
 3. [Iniciando](#iniciando)  
    - [Dependências](#dependências)  
    - [Instalação](#instalação)  
-   - [Executando o Projeto](#executando-o-projeto)  
+   - [Executando o Projeto](#executando-projeto)  
 4. [Funcionalidades da API](#funcionalidades-da-api)  
    - [Criando um Cliente](#criando-um-cliente-no-banco)  
    - [Listando Clientes](#listando-clientes-do-banco)  
