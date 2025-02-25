@@ -291,7 +291,10 @@ Content-Type: application/json
 ### Executando os Testes
 #### No Windows
 * Baixar o git/bash em https://git-scm.com/downloads/win
+* Baixar o make em https://gnuwin32.sourceforge.net/packages/make.htm
+* Instalar tanto o git/bash, quanto o make
 * Abrir um terminal git/bash
+* Navegar até o diretorio do projeto
 * Executar o comando
 ```
 make test
