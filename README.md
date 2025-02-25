@@ -58,11 +58,10 @@ docker-compose up --build
 ```
 docker exec -it api_neoway poetry run alembic upgrade head
 ```
-#### Executando Projeto
 
-# Criando um Cliente no Banco
+## Criando um Cliente no Banco
 
-## Exemplo de Chamada
+### Exemplo de Chamada
 
 ```
 curl -X POST \
@@ -75,7 +74,7 @@ curl -X POST \
         }'
 ```
 
-## Parâmetros da Requisição
+### Parâmetros da Requisição
 
 | Parâmetro  | Tipo   | Descrição |
 |------------|--------|-------------|
@@ -83,7 +82,7 @@ curl -X POST \
 | documento  | string | Documento CPF ou CNPJ do cliente a ser criado |
 | block_list | boolean (opcional) | Indica se o cliente está na lista bloqueada |
 
-## Exemplo de Resposta
+### Exemplo de Resposta
 
 ```
 HTTP/1.1 200 OK
@@ -96,8 +95,8 @@ Content-Type: application/json
 }
 ```
 
-# Listando Clientes do Banco
-## Exemplo de Chamada
+## Listando Clientes do Banco
+### Exemplo de Chamada
 
 ```
 curl -X POST \
@@ -106,13 +105,13 @@ curl -X POST \
     -H "Accept: application/json" \
 ```
 
-## Parâmetros da Requisição
+### Parâmetros da Requisição
 
 | Parâmetro  | Tipo   | Descrição |
 |------------|--------|-------------|
 | nome       | string (opcional)| Nome do cliente a ser buscado no banco |
 
-## Exemplo de Resposta
+### Exemplo de Resposta
 
 ```
 HTTP/1.1 200 OK
@@ -139,8 +138,8 @@ Content-Type: application/json
     }
 ]
 ```
-### Busca pelo nome
-## Exemplo de Chamada
+## Busca pelo nome
+### Exemplo de Chamada
 
 ```
 curl -X POST \
@@ -152,13 +151,13 @@ curl -X POST \
         }'
 ```
 
-## Parâmetros da Requisição
+### Parâmetros da Requisição
 
 | Parâmetro  | Tipo   | Descrição |
 |------------|--------|-------------|
 | nome       | string (opcional)| Nome do cliente a ser buscado no banco |
 
-## Exemplo de Resposta
+### Exemplo de Resposta
 ```
 HTTP/1.1 200 OK
 Content-Type: application/json
@@ -172,9 +171,9 @@ Content-Type: application/json
     }
 ]
 ```
-# Buscando Cliente por CPF ou CNPJ
+## Buscando Cliente por CPF ou CNPJ
 
-## Exemplo de Chamada
+### Exemplo de Chamada
 
 ```
 curl -X GET \
@@ -182,13 +181,13 @@ curl -X GET \
     -H "Accept: application/json"
 ```
 
-## Parâmetros da Requisição
+### Parâmetros da Requisição
 
 | Parâmetro  | Tipo   | Descrição |
 |------------|--------|-------------|
 | documento  | string | CPF ou CNPJ do cliente a ser buscado |
 
-## Exemplo de Resposta
+### Exemplo de Resposta
 
 ```
 HTTP/1.1 200 OK
@@ -202,9 +201,9 @@ Content-Type: application/json
 }
 ```
 
-# Deletando um Cliente no Banco
+## Deletando um Cliente no Banco
 
-## Exemplo de Chamada
+### Exemplo de Chamada
 
 ```
 curl -X DELETE \
@@ -212,13 +211,13 @@ curl -X DELETE \
     -H "Accept: application/json"
 ```
 
-## Parâmetros da Requisição
+### Parâmetros da Requisição
 
 | Parâmetro  | Tipo   | Descrição |
 |------------|--------|-------------|
 | documento  | string | CPF ou CNPJ do cliente a ser deletado |
 
-## Exemplo de Resposta
+### Exemplo de Resposta
 
 ```
 HTTP/1.1 200 OK
@@ -228,9 +227,9 @@ Content-Type: application/json
     "message": "Cliente deletado com sucesso",
 }
 ```
-# Atualizando um Cliente no Banco
+## Atualizando um Cliente no Banco
 
-## Exemplo de Chamada
+### Exemplo de Chamada
 
 ```
 curl -X PATCH \
@@ -243,7 +242,7 @@ curl -X PATCH \
         }'
 ```
 
-## Parâmetros da Requisição
+### Parâmetros da Requisição
 
 | Parâmetro  | Tipo   | Descrição |
 |------------|--------|-------------|
@@ -251,7 +250,7 @@ curl -X PATCH \
 | nome       | string (opcional) | Novo nome do cliente |
 | blocklist  | boolean (opcional) | Indica se o cliente está na lista bloqueada |
 
-## Exemplo de Resposta
+### Exemplo de Resposta
 
 ```
 HTTP/1.1 200 OK
@@ -264,15 +263,15 @@ Content-Type: application/json
     "pessoa_juridica":false 
 }
 ```
-# Verificando o Status do Serviço
+## Verificando o Status do Serviço
 
-## Exemplo de Chamada
+### Exemplo de Chamada
 
 ```
 curl -X GET "http://0.0.0.0:8000/status" -H "Accept: application/json"
 ```
 
-## Exemplo de Resposta
+### Exemplo de Resposta
 
 ```
 HTTP/1.1 200 OK
