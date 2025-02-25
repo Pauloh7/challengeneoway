@@ -1,4 +1,4 @@
-# Challenge Neoway
+# Introdução Challenge Neoway
 
 Projeto desenvolvido a partir de desafio feito pela empresa Neoway.
 
@@ -27,7 +27,7 @@ Este projeto tem como objetivo montar uma aplicação REST para cadastrar e list
 
 ## Iniciando
 
-### Dependencias
+### Dependências
 * Python 3.11
 * Docker
 ##### Windows
