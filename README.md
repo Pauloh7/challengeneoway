@@ -104,8 +104,8 @@ curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
    -d '{
-
-         }'
+         "nome":""
+      }'
 ```
 
 #### Parâmetros da Requisição
