@@ -4,16 +4,35 @@ Projeto desenvolvido a partir de desafio feito pela empresa Neoway.
 
 ## Descrição
 
-Este projeto tem como objetivo montar uma aplicação REST para cadastrar e listar clientes de uma empresa fictícia. A aplicação e o banco estarão rodando dentro de um docker que receberá as requisições, irá processá-las e entregar os resultados correspondetes. Todo o processo de criação do docker, do ambiente dentro do mesmo e das dependencias é orquestrado pelo Poetry, enquanto a configuração do banco principal e o banco de testes é feito pelo Alembic.
+Este projeto tem como objetivo montar uma aplicação REST para cadastrar e listar clientes de uma empresa fictícia. A aplicação e o banco estarão rodando dentro de um docker que receberá as requisições, irá processá-las e entregar os resultados correspondentes. Todo o processo de criação do docker, do ambiente dentro do mesmo e das dependencias é orquestrado pelo Poetry, enquanto a configuração do banco principal e o banco de testes é feito pelo Alembic.
+
+## 📖 Sumário
+
+1. [Introdução](#introdução)  
+2. [Descrição](#descrição)  
+3. [Iniciando](#iniciando)  
+   - [Dependências](#dependências)  
+   - [Instalação](#instalação)  
+   - [Executando o Projeto](#executando-o-projeto)  
+4. [Funcionalidades da API](#funcionalidades-da-api)  
+   - [Criando um Cliente](#criando-um-cliente-no-banco)  
+   - [Listando Clientes](#listando-clientes-do-banco)  
+   - [Busca por Nome](#busca-pelo-nome)  
+   - [Busca por CPF ou CNPJ](#buscando-cliente-por-cpf-ou-cnpj)  
+   - [Deletando um Cliente](#deletando-um-cliente-no-banco)  
+   - [Atualizando um Cliente](#atualizando-um-cliente-no-banco)  
+   - [Verificando o Status do Serviço](#verificando-o-status-do-serviço)  
+5. [Executando os Testes](#executando-os-testes)  
+6. [Autor](#autor)  
 
 ## Iniciando
 
 ### Dependencias
-* Python 3.11-slim
+* Python 3.11
 * Docker
-##### Windows Docker
+##### Windows
 https://docs.docker.com/desktop/setup/install/windows-install/
-##### Linux Docker
+##### Linux
 ```
 sudo apt update
 sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
@@ -85,9 +104,6 @@ curl -X POST \
     "http://0.0.0.0:8000/cliente_list" \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{
-         "nome": "Bruno"
-        }'
 ```
 
 ## Parâmetros da Requisição
@@ -107,16 +123,19 @@ Content-Type: application/json
         "nome": "Ana",
         "documento": "605.120.690-69",
         "blocklist": true
+        "pessoa_juridica":false
     }
     {
         "nome": "Bruno",
         "documento": "065.556.430-64",
         "blocklist": false
+        "pessoa_juridica":false    
     }
     {
         "nome": "Carlos",
         "documento": "93.074.074/0001-53",
         "blocklist": false
+        "pessoa_juridica":True
     }
 ]
 ```
@@ -149,6 +168,7 @@ Content-Type: application/json
         "nome": "Bruno",
         "documento": "065.556.430-64",
         "blocklist": false
+        "pessoa_juridica":false 
     }
 ]
 ```
@@ -178,27 +198,7 @@ Content-Type: application/json
     "nome": "Bruno",
     "documento": "065.556.430-64",
     "blocklist": false
-}
-```
-# Verificando o Status do Serviço
-
-## Exemplo de Chamada
-
-```
-curl -X GET "http://0.0.0.0:8000/status" -H "Accept: application/json"
-```
-
-## Exemplo de Resposta
-
-```
-HTTP/1.1 200 OK
-Content-Type: application/json
-
-{
-    "uptime": "00:05:23",
-    "status": "healthy",
-    "database": "connected",
-    "request_count": 42
+    "pessoa_juridica":false 
 }
 ```
 
@@ -261,6 +261,28 @@ Content-Type: application/json
     "nome": "Bruno Silva",
     "documento": "065.556.430-64",
     "blocklist": true
+    "pessoa_juridica":false 
+}
+```
+# Verificando o Status do Serviço
+
+## Exemplo de Chamada
+
+```
+curl -X GET "http://0.0.0.0:8000/status" -H "Accept: application/json"
+```
+
+## Exemplo de Resposta
+
+```
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+    "uptime": "00:05:23",
+    "status": "healthy",
+    "database": "connected",
+    "request_count": 42
 }
 ```
 
