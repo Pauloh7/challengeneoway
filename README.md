@@ -4,14 +4,20 @@ Projeto desenvolvido a partir de desafio feito pela empresa Neoway.
 
 ## Descrição
 
-Este projeto tem como objetivo montar uma aplicação REST para cadastrar e listar clientes de uma empresa fictícia. A aplicação e o banco estarão rodando dentro de um docker que receberá as requisições, irá processá-las e entregar os resultados correspondetes.
+Este projeto tem como objetivo montar uma aplicação REST para cadastrar e listar clientes de uma empresa fictícia. A aplicação e o banco estarão rodando dentro de um docker que receberá as requisições, irá processá-las e entregar os resultados correspondetes. Todo o processo de criação do docker, do ambiente dentro do mesmo e das dependencias é orquestrado pelo Poetry, enquanto a configuração do banco principal e o banco de testes é feito pelo Alembic.
 
 ## Iniciando
 
 ### Dependencias
-
+* Python 3.11-slim
 * Docker
-
+##### Windows
+https://docs.docker.com/desktop/setup/install/windows-install/
+##### Linux
+```
+sudo apt update
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
 ### Instalação
 
 #### Clonar projeto do git.
@@ -40,14 +46,13 @@ docker exec -it api_neoway poetry run alembic upgrade head
 ## Exemplo de Chamada
 
 ```
-bash
 curl -X POST \
     "http://0.0.0.0:8000/cliente" \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
     -d '{
-         "nome": "bruno",
-         "documento": "135.255.327-92"
+         "nome": "Bruno",
+         "documento": "065.556.430-64"
         }'
 ```
 
@@ -62,29 +67,26 @@ curl -X POST \
 ## Exemplo de Resposta
 
 ```
-http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
 {
-    "nome": "bruno",
-    "documento": "135.255.327-92",
+    "nome": "Bruno",
+    "documento": "065.556.430-64",
     "blocklist": false
 }
 ```
 
 # Listando Clientes do Banco
-
 ## Exemplo de Chamada
 
 ```
-bash
 curl -X POST \
     "http://0.0.0.0:8000/cliente_list" \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
     -d '{
-         "nome": "bruno"
+         "nome": "Bruno"
         }'
 ```
 
@@ -92,19 +94,60 @@ curl -X POST \
 
 | Parâmetro  | Tipo   | Descrição |
 |------------|--------|-------------|
-| nome       | string | Nome do cliente a ser buscado no banco |
+| nome       | string (opcional)| Nome do cliente a ser buscado no banco |
 
 ## Exemplo de Resposta
 
 ```
-http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
 [
     {
-        "nome": "bruno",
-        "documento": "135.255.327-92",
+        "nome": "Ana",
+        "documento": "605.120.690-69",
+        "blocklist": true
+    }
+    {
+        "nome": "Bruno",
+        "documento": "065.556.430-64",
+        "blocklist": false
+    }
+    {
+        "nome": "Carlos",
+        "documento": "93.074.074/0001-53",
+        "blocklist": false
+    }
+]
+```
+### Busca pelo nome
+## Exemplo de Chamada
+
+```
+curl -X POST \
+    "http://0.0.0.0:8000/cliente_list" \
+    -H "Content-Type: application/json" \
+    -H "Accept: application/json" \
+    -d '{
+         "nome": "Bruno"
+        }'
+```
+
+## Parâmetros da Requisição
+
+| Parâmetro  | Tipo   | Descrição |
+|------------|--------|-------------|
+| nome       | string (opcional)| Nome do cliente a ser buscado no banco |
+
+## Exemplo de Resposta
+```
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+[
+    {
+        "nome": "Bruno",
+        "documento": "065.556.430-64",
         "blocklist": false
     }
 ]
@@ -114,9 +157,8 @@ Content-Type: application/json
 ## Exemplo de Chamada
 
 ```
-bash
 curl -X GET \
-    "http://0.0.0.0:8000/cliente/135.255.327-92" \
+    "http://0.0.0.0:8000/cliente/065.556.430-64" \
     -H "Accept: application/json"
 ```
 
@@ -129,13 +171,12 @@ curl -X GET \
 ## Exemplo de Resposta
 
 ```
-http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
 {
-    "nome": "bruno",
-    "documento": "135.255.327-92",
+    "nome": "Bruno",
+    "documento": "065.556.430-64",
     "blocklist": false
 }
 ```
@@ -144,14 +185,12 @@ Content-Type: application/json
 ## Exemplo de Chamada
 
 ```
-bash
 curl -X GET "http://0.0.0.0:8000/status" -H "Accept: application/json"
 ```
 
 ## Exemplo de Resposta
 
 ```
-http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
@@ -168,9 +207,8 @@ Content-Type: application/json
 ## Exemplo de Chamada
 
 ```
-bash
 curl -X DELETE \
-    "http://0.0.0.0:8000/cliente/135.255.327-92" \
+    "http://0.0.0.0:8000/cliente/065.556.430-64" \
     -H "Accept: application/json"
 ```
 
@@ -183,13 +221,11 @@ curl -X DELETE \
 ## Exemplo de Resposta
 
 ```
-http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
 {
     "message": "Cliente deletado com sucesso",
-    "documento": "135.255.327-92"
 }
 ```
 # Atualizando um Cliente no Banco
@@ -197,9 +233,8 @@ Content-Type: application/json
 ## Exemplo de Chamada
 
 ```
-bash
 curl -X PATCH \
-    "http://0.0.0.0:8000/cliente/135.255.327-92" \
+    "http://0.0.0.0:8000/cliente/065.556.430-64" \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
     -d '{
@@ -219,13 +254,12 @@ curl -X PATCH \
 ## Exemplo de Resposta
 
 ```
-http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
 {
     "nome": "Bruno Silva",
-    "documento": "135.255.327-92",
+    "documento": "065.556.430-64",
     "blocklist": true
 }
 ```
