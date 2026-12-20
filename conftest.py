@@ -1,3 +1,5 @@
+import os
+
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -6,9 +8,10 @@ from create_connection import get_session_db
 from fastapi.testclient import TestClient
 from api.app import app
 
-# Configuração do banco de dados de testes
-TEST_DATABASE_URL = (
-    "postgresql+psycopg2://test_user:test_password@db_test:5432/test_neoway"
+# Banco de testes: o container db_test do docker-compose, ou outro por TEST_DATABASE_URL (o CI usa um PostgreSQL próprio)
+TEST_DATABASE_URL = os.getenv(
+    "TEST_DATABASE_URL",
+    "postgresql+psycopg2://test_user:test_password@db_test:5432/test_neoway",
 )
 
 # Cria a engine e a factory de sessões

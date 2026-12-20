@@ -308,6 +308,8 @@ make test
 make test
 ```
 * Os testes devem executar automaticamente e o resultado será exibido na tela
+
+O CI roda os mesmos testes num PostgreSQL próprio. Para usar outro banco de testes, defina `TEST_DATABASE_URL`.
 ## Autor
 
 [Paulo Henrique De Souza Gomes](https://www.linkedin.com/in/paulo-henrique-4a849139/)
